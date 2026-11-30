@@ -9,6 +9,7 @@
     - the long-run flash rate equals the note frequency (< 0.001 cents)
     - every single period is within 1 us (one timer tick) of ideal
     - green flashes half a period after red, each flash lasts flash_us
+    - the default flash is the same share of the period on every string
     - alarm times always move forward (the timer can never miss one)
     - clock trim shifts the period by exactly the requested ppm
 */
@@ -78,7 +79,7 @@ int main(void) {
   double worst_cents = 0, worst_jit = 0, worst_phase = 0, worst_flash = 0;
   for (int m = 21; m <= 96; m++) {
     double hz = tuner_midi_to_hz(&s, m);
-    result_t r = run(hz, 250, 0, 20000);
+    result_t r = run(hz, 40e3 / hz, 0, 20000);
     if (fabs(r.cents) > worst_cents) worst_cents = fabs(r.cents);
     if (r.max_jitter_us > worst_jit) worst_jit = r.max_jitter_us;
     if (r.phase_err_us > worst_phase) worst_phase = r.phase_err_us;
@@ -107,7 +108,7 @@ int main(void) {
                                                                                    : tuner_tuning_name(t);
     for (int i = 0; i < TUNER_STRINGS; i++) {
       double hz = tuner_midi_to_hz(&s, notes[i]);
-      result_t r = run(hz, 250, 0, 100000);
+      result_t r = run(hz, 40e3 / hz, 0, 100000);
       CHECK(fabs(r.cents) < 0.001, "%s string %d off by %.5f cents", label, TUNER_STRINGS - i, r.cents);
       CHECK(r.max_jitter_us <= 1.0, "%s string %d jitter %.2f us", label, TUNER_STRINGS - i, r.max_jitter_us);
       printf("%-16s %-6d %11.4f %13.4f %+10.6fc\n", i == 0 ? label : "", TUNER_STRINGS - i,
@@ -115,6 +116,14 @@ int main(void) {
     }
   }
   tuner_open_reset(&s);
+
+  /* Flash length: 4 % of the period on every string, so equal brightness. */
+  for (s.string_idx = 0; s.string_idx < TUNER_STRINGS; s.string_idx++) {
+    double hz = tuner_target_hz(&s);
+    double duty = strobe_plan(hz, tuner_flash_us(&s), 0).flash_q16 / 65536.0 * hz / 1e6;
+    CHECK(fabs(duty - 0.04) < 1e-5, "string %d duty %.5f, want 0.04", TUNER_STRINGS - s.string_idx, duty);
+  }
+  s.string_idx = 0;
 
   /* 4. Clock trim: +20 ppm must lengthen the period by exactly 20 ppm. */
   {

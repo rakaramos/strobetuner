@@ -118,7 +118,7 @@ If turning the encoder clockwise moves backwards, set `ENC_REVERSE = true`. If o
 
 **Tunings:** Standard, Drop D, Half step down, Full step down and **Open**. Open is your own tuning: it starts as Standard, and you set each string up to 7 semitones either way. Reset puts it back to Standard.
 
-**Settings:** A4 reference, flash length, clock trim, brightness, theme and reference tone.
+**Settings:** A4 reference, flash length (a share of the note period, so every note has the same brightness), clock trim, brightness, theme and reference tone.
 
 Everything, including the tuning and string you were on and your Open strings, is saved to flash two seconds after the last change. The tuner comes back exactly where you left it after power-up.
 
@@ -162,7 +162,7 @@ It checks that the long-run flash rate equals the note (< 0.001 cent) and that e
 **2. On the device.** Open the serial monitor (115200) and type `test` (or `test 30` for 30 s). While the strobe runs, the firmware timestamps every rising and falling edge on both LED pins. It then reports:
 
 ```
-LED1 red    825 flashes  period 12134.9090 us (want 12134.9078)  error -0.0002 cents  jitter 12134..12136 us  flash 250.4 us (want 250)
+LED1 red    825 flashes  period 12134.9090 us (want 12134.9078)  error -0.0002 cents  jitter 12134..12136 us  flash 485.4 us (want 485)
 LED2 green  825 flashes  ...
 Green after red: 6067.5 us (want 6067.5 = half a period)
 PASS: LEDs flash at the requested frequency.

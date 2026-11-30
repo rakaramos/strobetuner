@@ -35,7 +35,7 @@ typedef struct {
   int string_idx;                /* 0 = string 6 (lowest) ... 5 = string 1 */
   int open_midi[TUNER_STRINGS];  /* the user's Open tuning, MIDI note numbers */
   int a4_tenths;                 /* reference pitch in 0.1 Hz, 4400 = 440.0 Hz */
-  int flash_us;                  /* LED on-time per flash */
+  int flash_tenths_pct;          /* LED on-time, 0.1 % of the note period (40 = 4.0 %) */
   int trim_tenths_ppm;           /* crystal correction, 0.1 ppm (+ = board runs fast) */
   int brightness;                /* display backlight, 10..100 % */
   int theme;                     /* UI colour scheme, index into the UI's theme list */
@@ -62,6 +62,9 @@ void tuner_open_adjust(tuner_settings_t *s, int string_idx, int dir);
 /* The note currently being tuned. */
 int tuner_target_midi(const tuner_settings_t *s);
 double tuner_target_hz(const tuner_settings_t *s);
+/* LED on-time per flash. A fixed share of the period gives every note the same
+   average brightness. */
+double tuner_flash_us(const tuner_settings_t *s);
 double tuner_midi_to_hz(const tuner_settings_t *s, int midi);
 
 /* Next/previous string, wrapping. */

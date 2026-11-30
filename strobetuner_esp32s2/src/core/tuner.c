@@ -43,7 +43,7 @@ void tuner_defaults(tuner_settings_t *s) {
   s->string_idx = 0;
   tuner_open_reset(s);
   s->a4_tenths = 4400;
-  s->flash_us = 250;
+  s->flash_tenths_pct = 40;
   s->trim_tenths_ppm = 0;
   s->brightness = 80;
   s->theme = 0;
@@ -59,7 +59,7 @@ void tuner_sanitize(tuner_settings_t *s) {
     s->open_midi[i] = clampi(s->open_midi[i], base - TUNER_OPEN_RANGE, base + TUNER_OPEN_RANGE);
   }
   s->a4_tenths = clampi(s->a4_tenths, 4000, 4800);
-  s->flash_us = clampi(s->flash_us, 50, 1000);
+  s->flash_tenths_pct = clampi(s->flash_tenths_pct, 10, 150);
   s->trim_tenths_ppm = clampi(s->trim_tenths_ppm, -2000, 2000);
   s->brightness = clampi(s->brightness, 10, 100);
   if (s->theme < 0) s->theme = 0;   /* upper bound is checked by the UI */
@@ -78,6 +78,10 @@ double tuner_midi_to_hz(const tuner_settings_t *s, int midi) {
 
 double tuner_target_hz(const tuner_settings_t *s) {
   return tuner_midi_to_hz(s, tuner_target_midi(s));
+}
+
+double tuner_flash_us(const tuner_settings_t *s) {
+  return s->flash_tenths_pct / 1000.0 * 1e6 / tuner_target_hz(s);
 }
 
 void tuner_step(tuner_settings_t *s, int dir) {

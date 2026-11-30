@@ -61,7 +61,7 @@ static void fmt_a4(int v, char *val, size_t vn, char *sub, size_t sn) {
   snprintf(val, vn, "%d.%d", v / 10, v % 10); snprintf(sub, sn, "Hz");
 }
 static void fmt_flash(int v, char *val, size_t vn, char *sub, size_t sn) {
-  snprintf(val, vn, "%d", v); snprintf(sub, sn, "us per flash");
+  snprintf(val, vn, "%d.%d", v / 10, v % 10); snprintf(sub, sn, "%% of period");
 }
 static void fmt_trim(int v, char *val, size_t vn, char *sub, size_t sn) {
   int a = v < 0 ? -v : v;
@@ -80,7 +80,7 @@ static void fmt_onoff(int v, char *val, size_t vn, char *sub, size_t sn) {
 
 static setting_def_t SETTINGS[] = {
   {"A4 reference", offsetof(tuner_settings_t, a4_tenths),       4300, 4500, 5, 10, false, fmt_a4},
-  {"Flash length", offsetof(tuner_settings_t, flash_us),        50, 1000, 10, 50, false, fmt_flash},
+  {"Flash length", offsetof(tuner_settings_t, flash_tenths_pct), 10, 150, 5, 10, false, fmt_flash},
   {"Clock trim",   offsetof(tuner_settings_t, trim_tenths_ppm), -1000, 1000, 5, 50, false, fmt_trim},
   {"Brightness",   offsetof(tuner_settings_t, brightness),      10, 100, 5, 10, false, fmt_percent},
   {"Theme",        offsetof(tuner_settings_t, theme),           0, 0, 1, 1, true, fmt_theme},
