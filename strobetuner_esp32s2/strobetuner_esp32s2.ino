@@ -75,7 +75,7 @@ static const uint32_t SPI_HZ = 40000000;     // GC9A01 is usually fine up to 80 
 // ---- Settings ---------------------------------------------------------------
 static tuner_settings_t settings;
 static Preferences prefs;
-static const uint32_t SETTINGS_VERSION = 2;  // bump if tuner_settings_t changes
+static const uint32_t SETTINGS_VERSION = 3;  // bump if tuner_settings_t changes
 static uint32_t saveDueAt = 0;               // 0 = nothing to save
 
 static void loadSettings() {
@@ -250,9 +250,9 @@ extern "C" void platform_settings_changed(const tuner_settings_t *s) {
   if (!s->ref_tone) gpio_set_level(TONE_PIN, 0);
   if (s->strobe_on) {
     // Restart the timer only if the timing changed (not for brightness etc.).
-    strobe_plan_t p = strobe_plan(tuner_target_hz(s), s->flash_us, s->trim_tenths_ppm / 10.0);
+    strobe_plan_t p = strobe_plan(tuner_target_hz(s), tuner_flash_us(s), s->trim_tenths_ppm / 10.0);
     if (!gRunning || memcmp(&p, &gPlan, sizeof p) != 0)
-      strobeStart(tuner_target_hz(s), s->flash_us, s->trim_tenths_ppm / 10.0);
+      strobeStart(tuner_target_hz(s), tuner_flash_us(s), s->trim_tenths_ppm / 10.0);
   } else {
     strobeStop();
   }

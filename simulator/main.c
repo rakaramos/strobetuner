@@ -24,11 +24,11 @@ static tuner_settings_t settings;
 /* Device would retune the strobe and save to flash; here we just log it. */
 void platform_settings_changed(const tuner_settings_t *s) {
   int m = tuner_target_midi(s);
-  printf("[strobe] %s string %d: %s%d %.3f Hz  %s  | A4 %.1f  flash %d us  trim %+.1f ppm  "
+  printf("[strobe] %s string %d: %s%d %.3f Hz  %s  | A4 %.1f  flash %.1f%%  trim %+.1f ppm  "
          "backlight %d%%  theme %d  ref tone %s\n",
          tuner_tuning_name(s->tuning), TUNER_STRINGS - s->string_idx,
          tuner_note_letter(m), tuner_note_octave(m), tuner_target_hz(s),
-         s->strobe_on ? "on " : "off", s->a4_tenths / 10.0, s->flash_us,
+         s->strobe_on ? "on " : "off", s->a4_tenths / 10.0, s->flash_tenths_pct / 10.0,
          s->trim_tenths_ppm / 10.0, s->brightness, s->theme, s->ref_tone ? "on" : "off");
   fflush(stdout);
 }
