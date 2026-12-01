@@ -9,6 +9,10 @@
     MENU      turn = choose setting  press = edit           hold = back to tuner
     EDIT      turn = change value    press or hold = back to menu
 
+  One-button mode (ui_button): tap = next (wraps round), hold = select,
+  double tap = back (on the tuner: strobe on/off; while changing a value: one step
+  down). Hold on Open in the tuning list opens its string editor.
+
   Everything visual lives here. To experiment:
     - colours:  THEMES[]
     - layout:   build_*() functions (positions are px from the top of the circle)
@@ -42,6 +46,7 @@ static const ui_theme_t THEMES[] = {
 int ui_theme_count(void) { return THEME_COUNT; }
 
 static tuner_settings_t *S;
+static bool one_button;       /* hints for one-button mode (ui_set_one_button) */
 static const ui_theme_t *T;
 #define C(field) lv_color_hex(T->field)
 
@@ -289,13 +294,14 @@ static void refresh_list(void) {
       o += snprintf(buf + o, sizeof buf - o, i ? " %s" : "%s", tuner_note_letter(n[i]));
     lv_label_set_text(l_preview, buf);
     if (list_sel == TUNING_OPEN)
-      lv_label_set_text(l_hint, tuner_open_is_set(S) ? "hold to change strings" : "hold to set strings");
+      lv_label_set_text(l_hint, one_button ? (tuner_open_is_set(S) ? "hold to change strings" : "hold to set strings")
+                                          : (tuner_open_is_set(S) ? "hold to change strings" : "hold to set strings"));
     else
-      lv_label_set_text(l_hint, "press to use");
+      lv_label_set_text(l_hint, one_button ? "hold to use" : "press to use");
   } else {
     lv_label_set_text(l_header, "");
     lv_label_set_text(l_preview, "");
-    lv_label_set_text(l_hint, "press to open");
+    lv_label_set_text(l_hint, one_button ? "hold to open" : "press to open");
   }
 }
 
@@ -348,10 +354,10 @@ static void refresh_open(void) {
     lv_label_set_text(o_big, buf);
     if (open_editing) {
       if (diff) snprintf(buf, sizeof buf, "%+d from %s", diff, tuner_note_letter(base));
-      else snprintf(buf, sizeof buf, "same as Standard");
+      else snprintf(buf, sizeof buf, one_button ? "tap up, 2 taps down" : "same as Standard");
     } else {
       if (diff) snprintf(buf, sizeof buf, "was %s", tuner_note_letter(base));
-      else snprintf(buf, sizeof buf, "press to change");
+      else snprintf(buf, sizeof buf, one_button ? "hold to change" : "press to change");
     }
     lv_label_set_text(o_sub, buf);
   } else {
@@ -436,7 +442,7 @@ static void build_edit(void) {
   e_value = make_label(edit_scr, &lv_font_montserrat_28, T->fg, 92);
   e_sub = make_label(edit_scr, &lv_font_montserrat_14, T->muted, 132);
   lv_obj_t *hint = make_label(edit_scr, &lv_font_montserrat_14, T->muted, 196);
-  lv_label_set_text(hint, "press to save");
+  lv_label_set_text(hint, one_button ? "hold to save" : "press to save");
   lv_obj_set_style_text_opa(hint, LV_OPA_60, 0);
 }
 
@@ -498,6 +504,11 @@ static void build_all(void) {
 
 static void changed(void) { platform_settings_changed(S); }
 
+void ui_set_one_button(bool on) {
+  one_button = on;
+  build_all();
+}
+
 void ui_init(tuner_settings_t *settings) {
   S = settings;
   current = SCR_TUNE;
@@ -519,6 +530,21 @@ static void use_tuning(int t) {
   S->strobe_on = true;
   changed();
   show(SCR_TUNE);
+}
+
+/* Change the edited setting by dir steps. force_wrap: go round at the ends
+   (one-button mode can only count up or down). */
+static void edit_change(int dir, bool force_wrap) {
+  const setting_def_t *d = &SETTINGS[edit_idx];
+  int *p = setting_ptr(d);
+  int v = *p + dir * accel_step(d);
+  if (d->wrap || force_wrap) { int n = d->max - d->min + 1; v = d->min + ((v - d->min) % n + n) % n; }
+  else v = v < d->min ? d->min : v > d->max ? d->max : v;
+  if (v == *p) return;
+  *p = v;
+  changed();
+  if (d->offset == offsetof(tuner_settings_t, theme)) build_all();
+  else refresh_edit();
 }
 
 void ui_key(ui_key_t key) {
@@ -573,19 +599,48 @@ void ui_key(ui_key_t key) {
       else show(SCR_TUNE);
       break;
 
-    case SCR_EDIT: {
-      const setting_def_t *d = &SETTINGS[edit_idx];
+    case SCR_EDIT:
       if (!dir) { show(SCR_MENU); break; }
-      int *p = setting_ptr(d);
-      int v = *p + dir * accel_step(d);
-      if (d->wrap) { int n = d->max - d->min + 1; v = d->min + ((v - d->min) % n + n) % n; }
-      else v = v < d->min ? d->min : v > d->max ? d->max : v;
-      if (v == *p) break;
-      *p = v;
-      changed();
-      if (d->offset == offsetof(tuner_settings_t, theme)) build_all();
-      else refresh_edit();
+      edit_change(dir, false);
       break;
-    }
+  }
+}
+
+/* One-button input: the same screens, driven by tap / hold / double tap. */
+void ui_button(ui_button_t b) {
+  bool tap = b == UI_BTN_TAP, hold = b == UI_BTN_HOLD;
+  switch (current) {
+    case SCR_TUNE:     /* tap = next string, hold = tuning list, double = strobe */
+      ui_key(tap ? UI_KEY_CW : hold ? UI_KEY_PRESS : UI_KEY_LONG_PRESS);
+      break;
+
+    case SCR_LIST:     /* tap = next, hold = use it (Open: string editor), double = back */
+      if (tap) { list_sel = (list_sel + 1) % LIST_COUNT; refresh_list(); }
+      else if (hold && list_sel != TUNING_OPEN) ui_key(UI_KEY_PRESS);
+      else if (hold) ui_key(UI_KEY_LONG_PRESS);     /* opens the editor, tuning = Open */
+      else show(SCR_TUNE);
+      break;
+
+    case SCR_OPEN:
+      if (open_editing) {   /* tap = up, double = down (both wrap), hold = done */
+        if (hold) { ui_key(UI_KEY_PRESS); break; }
+        int base = tuner_standard_midi(open_sel), n = 2 * TUNER_OPEN_RANGE + 1;
+        int v = S->open_midi[open_sel] - (base - TUNER_OPEN_RANGE) + (tap ? 1 : -1);
+        S->open_midi[open_sel] = base - TUNER_OPEN_RANGE + (v % n + n) % n;
+        changed();
+        refresh_open();
+      } else {              /* tap = next item, hold = edit/Reset/Done, double = back */
+        ui_key(tap ? UI_KEY_CW : hold ? UI_KEY_PRESS : UI_KEY_LONG_PRESS);
+      }
+      break;
+
+    case SCR_MENU:     /* tap = next setting, hold = edit (or Back), double = back */
+      ui_key(tap ? UI_KEY_CW : hold ? UI_KEY_PRESS : UI_KEY_LONG_PRESS);
+      break;
+
+    case SCR_EDIT:     /* tap = up, double = down (both wrap), hold = done */
+      if (hold) show(SCR_MENU);
+      else edit_change(tap ? 1 : -1, true);
+      break;
   }
 }

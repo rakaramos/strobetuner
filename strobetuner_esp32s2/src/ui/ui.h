@@ -28,6 +28,17 @@ void ui_init(tuner_settings_t *settings);
 /* Feed one input event. */
 void ui_key(ui_key_t key);
 
+/* One-button input, for a single push button (no encoder). */
+typedef enum {
+  UI_BTN_TAP,         /* short press: next item, wraps round */
+  UI_BTN_HOLD,        /* press and hold ~0.6 s: select / enter */
+  UI_BTN_DOUBLE,      /* two taps within ~0.3 s: back */
+} ui_button_t;
+void ui_button(ui_button_t b);
+
+/* Show one-button hints ("hold", "2 taps") instead of encoder hints. Call after ui_init. */
+void ui_set_one_button(bool on);
+
 /* Redraw after settings were changed from outside the UI (e.g. serial). */
 void ui_refresh(void);
 
