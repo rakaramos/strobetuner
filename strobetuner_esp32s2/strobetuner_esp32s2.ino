@@ -26,7 +26,11 @@
     LED1 red via 68R, LED2 green via 39R..68R, piezo via 100R, all to GND.
     BOOT button also works as "press".
 
-  Controls
+  Controls (one button, ONE_BUTTON = true): tap = next (wraps), hold = select,
+  double tap = back. Tuner: tap = next string, hold = tuning list, double tap = strobe
+  on/off. Tuning list: hold on Open = set its strings. Values: double tap = down.
+
+  Controls (encoder, ONE_BUTTON = false)
     Tuner:        turn = string, press = tuning list, hold = strobe on/off
     Tuning list:  turn = scroll, press = use it, hold on Open = set its strings
     Open editor:  turn = string/Reset/Done, press = edit (turn = semitone), hold = back
@@ -69,6 +73,10 @@ static const int ENC_A = 9, ENC_B = 10, ENC_SW = 11, BOOT_BTN = 0;
 #endif
 static const int ENC_COUNTS_PER_DETENT = 4;  // most encoders; try 2 if it skips
 static const bool ENC_REVERSE = false;       // flip if CW goes the wrong way
+// One-button mode: the push button alone drives the UI (tap = next, hold = select,
+// double tap = back). Set to false when an encoder is fitted (turn = next/previous).
+static const bool ONE_BUTTON = true;
+static const uint32_t HOLD_MS = 600, DOUBLE_MS = 300;
 
 static const uint32_t SPI_HZ = 40000000;     // GC9A01 is usually fine up to 80 MHz
 
@@ -344,20 +352,31 @@ static void pollEncoder() {
   if (abs(count) > 900) { pcnt_unit_clear_count(encUnit); last -= count; }
 }
 
+// Encoder mode: press / hold. One-button mode: tap / hold / double tap, decided
+// here and handed to ui_button(). A single tap waits DOUBLE_MS for a second one.
 static void pollButton() {
-  static bool down = false, longSent = false;
-  static uint32_t downAt = 0, lastEdge = 0;
+  static bool down = false, longSent = false, tapPending = false;
+  static uint32_t downAt = 0, lastEdge = 0, upAt = 0;
   bool pressed = digitalRead(ENC_SW) == LOW || digitalRead(BOOT_BTN) == LOW;
   uint32_t now = millis();
   if (pressed != down && now - lastEdge > 25) {          // debounce
     lastEdge = now;
     down = pressed;
     if (down) { downAt = now; longSent = false; }
-    else if (!longSent) ui_key(UI_KEY_PRESS);
+    else if (!longSent) {                                // a short press ended
+      if (!ONE_BUTTON) ui_key(UI_KEY_PRESS);
+      else if (tapPending) { tapPending = false; ui_button(UI_BTN_DOUBLE); }
+      else { tapPending = true; upAt = now; }
+    }
   }
-  if (down && !longSent && now - downAt > 600) {        // hold = long press
+  if (down && !longSent && now - downAt > HOLD_MS) {     // hold
     longSent = true;
-    ui_key(UI_KEY_LONG_PRESS);
+    tapPending = false;
+    if (ONE_BUTTON) ui_button(UI_BTN_HOLD); else ui_key(UI_KEY_LONG_PRESS);
+  }
+  if (tapPending && !down && now - upAt > DOUBLE_MS) {   // no second tap came
+    tapPending = false;
+    ui_button(UI_BTN_TAP);
   }
 }
 
@@ -366,6 +385,7 @@ static void pollButton() {
 //   next / prev      string        on / off   strobe
 //   a4=442  trim=-12.5  tone on|off
 //   test [seconds]   measure the real LED output (default 10 s)
+//   pins             show the button and encoder input levels
 static void handleCommand(String cmd) {
   cmd.trim();
   String lc = cmd; lc.toLowerCase();
@@ -373,6 +393,11 @@ static void handleCommand(String cmd) {
   if (lc == "test" || lc.startsWith("test ")) {
     int sec = lc.length() > 5 ? lc.substring(5).toInt() : 10;
     runSelfTest(sec < 2 ? 2 : sec > 120 ? 120 : sec);
+    return;
+  }
+  if (lc == "pins") {   // input levels: 1 = released (pull-up), 0 = pressed or shorted to GND
+    Serial.printf("SW GPIO%d=%d  BOOT=%d  ENC A=%d B=%d\n", ENC_SW, digitalRead(ENC_SW),
+                  digitalRead(BOOT_BTN), digitalRead(ENC_A), digitalRead(ENC_B));
     return;
   }
   if (lc == "off" || lc == "on") settings.strobe_on = lc == "on";
@@ -413,6 +438,7 @@ void setup() {
   displayInit();
   encoderInit();
   ui_init(&settings);
+  ui_set_one_button(ONE_BUTTON);
   lv_timer_handler();                     // draw the first frame before backlight
   platform_settings_changed(&settings);  // start strobe, set backlight
   saveDueAt = 0;                          // nothing new to save yet

@@ -116,6 +116,21 @@ If turning the encoder clockwise moves backwards, set `ENC_REVERSE = true`. If o
 | Settings | choose item | edit item | back to the tuner |
 | Editing a setting | change it (applies live; spin fast for big steps) | back | back |
 
+### One-button mode
+
+Without an encoder, one push button (or BOOT) drives everything. This is the default: `ONE_BUTTON = true` in the sketch. Set it to `false` when an encoder is fitted.
+
+| Screen | Tap | Hold (0.6 s) | Double tap |
+|---|---|---|---|
+| Tuner | next string (after string 1, back to string 6) | open the tuning list | strobe on/off |
+| Tuning list | next item (wraps round) | use that tuning (or open Settings); on **Open**: set its strings | back to the tuner |
+| Open string editor | next: string 6…1, Reset, Done | edit that string / Reset / Done | back to the tuner |
+| Moving an Open string | one semitone up (wraps round) | done with this string | one semitone down |
+| Settings | next item (wraps round) | edit item (or Back) | back to the tuner |
+| Editing a setting | one step up (wraps round) | back to Settings | one step down |
+
+A tap acts after 0.3 s, because the tuner waits to see if a second tap follows.
+
 **Tunings:** Standard, Drop D, Half step down, Full step down and **Open**. Open is your own tuning: it starts as Standard, and you set each string up to 7 semitones either way. Reset puts it back to Standard.
 
 **Settings:** A4 reference, flash length (a share of the note period, so every note has the same brightness), clock trim, brightness, theme and reference tone.
