@@ -1,0 +1,96 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1000 1000" font-family="Helvetica, Arial, sans-serif">
+  <rect width="1000" height="1000" fill="#ffffff"/>
+  <text x="40" y="52" font-size="30" font-weight="bold" fill="#222">StrobeTuner: display step wiring</text>
+  <text x="40" y="84" font-size="17" fill="#555">ESP32-S3 (N16R8). Main firmware. All parts on 3.3 V. Match pins by the GPIO number printed on the board.</text>
+
+  <!-- ESP32 -->
+  <rect x="60" y="120" width="200" height="740" rx="16" fill="#0e3a8a"/>
+  <g transform="translate(110 490) rotate(-90)"><text x="0" y="0" font-size="28" font-weight="bold" fill="#fff" text-anchor="middle">ESP32-S3</text><text x="0" y="26" font-size="15" fill="#cfe0ff" text-anchor="middle">left header</text></g>
+  <g font-size="18" font-weight="bold" fill="#fff" text-anchor="end">
+    <text x="246" y="166">3V3</text><text x="246" y="206">GND</text>
+    <text x="246" y="286">GPIO12</text><text x="246" y="336">GPIO11</text>
+    <text x="246" y="386">GPIO10</text><text x="246" y="436">GPIO9</text>
+    <text x="246" y="486">GPIO14</text><text x="246" y="536">GPIO13</text>
+    <text x="246" y="636">GPIO6</text><text x="246" y="736">GPIO7</text>
+    <text x="246" y="816">GPIO8</text>
+  </g>
+
+  <!-- display wires -->
+  <g stroke-width="5" fill="none">
+    <line x1="260" y1="160" x2="700" y2="160" stroke="#d62828"/>
+    <line x1="260" y1="200" x2="700" y2="200" stroke="#222"/>
+    <line x1="260" y1="280" x2="700" y2="280" stroke="#c99700"/>
+    <line x1="260" y1="330" x2="700" y2="330" stroke="#1565c0"/>
+    <line x1="260" y1="380" x2="700" y2="380" stroke="#ef6c00"/>
+    <line x1="260" y1="430" x2="700" y2="430" stroke="#7e3fd6"/>
+    <line x1="260" y1="480" x2="700" y2="480" stroke="#7a7f87"/>
+    <line x1="260" y1="530" x2="700" y2="530" stroke="#2e7d32" stroke-dasharray="14 8"/>
+  </g>
+
+  <!-- display -->
+  <rect x="700" y="130" width="250" height="430" rx="16" fill="#23262b"/>
+  <g font-size="18" font-weight="bold" fill="#fff">
+    <text x="714" y="166">VCC</text><text x="714" y="206">GND</text>
+    <text x="714" y="286">SCL</text><text x="714" y="336">SDA</text>
+    <text x="714" y="386">CS</text><text x="714" y="436">DC</text>
+    <text x="714" y="486">RST</text><text x="714" y="536">BL</text>
+  </g>
+  <circle cx="860" cy="360" r="66" fill="#000" stroke="#666" stroke-width="3"/>
+  <text x="860" y="356" font-size="17" font-weight="bold" fill="#fff" text-anchor="middle">GC9A01</text>
+  <text x="860" y="378" font-size="13" fill="#aaa" text-anchor="middle">240×240</text>
+  <text x="440" y="152" font-size="14" fill="#d62828">3V3 only, never 5V</text>
+  <text x="440" y="522" font-size="14" fill="#2e7d32">no BL pin? skip this wire</text>
+
+  <!-- button on GPIO6 -->
+  <g stroke="#222" stroke-width="4" fill="none">
+    <line x1="260" y1="630" x2="420" y2="630" stroke="#e85d04" stroke-width="5"/>
+    <circle cx="426" cy="630" r="6" fill="#fff"/>
+    <circle cx="494" cy="630" r="6" fill="#fff"/>
+    <line x1="420" y1="606" x2="500" y2="606"/>
+    <line x1="460" y1="606" x2="460" y2="590"/>
+    <line x1="500" y1="630" x2="560" y2="630"/>
+    <line x1="560" y1="630" x2="560" y2="660"/>
+    <line x1="540" y1="660" x2="580" y2="660"/><line x1="547" y1="668" x2="573" y2="668"/><line x1="554" y1="676" x2="566" y2="676"/>
+  </g>
+  <text x="400" y="580" font-size="16" font-weight="bold" fill="#222">button (press)</text>
+  <text x="290" y="655" font-size="14" fill="#e85d04">MOVED from GPIO5</text>
+
+  <!-- LED1 red on GPIO7 -->
+  <g stroke-width="4" fill="none">
+    <line x1="260" y1="730" x2="360" y2="730" stroke="#7a7f87"/>
+    <rect x="360" y="718" width="80" height="24" rx="6" fill="#ecd3a8" stroke="#8a6d3b"/>
+    <line x1="440" y1="730" x2="520" y2="730" stroke="#7a7f87"/>
+    <polygon points="520,712 520,748 552,730" fill="#e53935" stroke="#222"/>
+    <line x1="554" y1="712" x2="554" y2="748" stroke="#222"/>
+    <line x1="554" y1="730" x2="600" y2="730" stroke="#222"/>
+    <line x1="600" y1="730" x2="600" y2="760" stroke="#222"/>
+    <line x1="580" y1="760" x2="620" y2="760" stroke="#222"/><line x1="587" y1="768" x2="613" y2="768" stroke="#222"/><line x1="594" y1="776" x2="606" y2="776" stroke="#222"/>
+  </g>
+  <text x="400" y="708" font-size="15" fill="#222" text-anchor="middle">100 Ω</text>
+  <text x="536" y="700" font-size="15" font-weight="bold" fill="#222" text-anchor="middle">LED1</text>
+  <text x="290" y="755" font-size="14" fill="#555">unchanged</text>
+
+  <!-- LED2 on GPIO8 -->
+  <g stroke-width="4" fill="none">
+    <line x1="260" y1="810" x2="360" y2="810" stroke="#e85d04" stroke-width="5"/>
+    <rect x="360" y="798" width="80" height="24" rx="6" fill="#ecd3a8" stroke="#8a6d3b"/>
+    <line x1="440" y1="810" x2="520" y2="810" stroke="#7a7f87"/>
+    <polygon points="520,792 520,828 552,810" fill="#43a047" stroke="#222"/>
+    <line x1="554" y1="792" x2="554" y2="828" stroke="#222"/>
+    <line x1="554" y1="810" x2="600" y2="810" stroke="#222"/>
+    <line x1="600" y1="810" x2="600" y2="840" stroke="#222"/>
+    <line x1="580" y1="840" x2="620" y2="840" stroke="#222"/><line x1="587" y1="848" x2="613" y2="848" stroke="#222"/><line x1="594" y1="856" x2="606" y2="856" stroke="#222"/>
+  </g>
+  <text x="400" y="788" font-size="15" fill="#222" text-anchor="middle">100 Ω</text>
+  <text x="536" y="780" font-size="15" font-weight="bold" fill="#222" text-anchor="middle">LED2</text>
+  <text x="290" y="835" font-size="14" fill="#e85d04">MOVED from GPIO4</text>
+  <text x="640" y="738" font-size="14" fill="#555">triangle = long leg side</text>
+  <text x="640" y="818" font-size="14" fill="#555">bar = short leg, to GND</text>
+
+  <!-- changes box -->
+  <rect x="40" y="880" width="920" height="104" rx="10" fill="#fff4e6" stroke="#e85d04" stroke-width="2"/>
+  <text x="58" y="908" font-size="17" font-weight="bold" fill="#222">Changes from the 16×2 LCD breadboard (unplug USB first)</text>
+  <text x="58" y="934" font-size="16" fill="#222">1. Remove the 16×2 LCD, its two resistors and all its wires (GPIO 9, 10, 11, 12, 15, 17 and 5V).</text>
+  <text x="58" y="958" font-size="16" fill="#222">2. Move LED2 from GPIO4 to GPIO8. Move the button from GPIO5 to GPIO6.</text>
+  <text x="58" y="980" font-size="16" fill="#222">3. Add the display. Keep its wires under 15 cm. GPIO4 and GPIO5 stay free for the encoder.</text>
+</svg>
